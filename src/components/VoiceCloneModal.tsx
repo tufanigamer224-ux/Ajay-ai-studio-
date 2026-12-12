@@ -1,6 +1,7 @@
 import { CheckCircle2, Film, Loader2, Mic, Upload, X } from 'lucide-react';
 import { useState } from 'react';
 import type { VoiceOption } from '../types/tts';
+import { apiUrl } from '../utils/api';
 
 interface VoiceCloneModalProps {
   isOpen: boolean;
@@ -37,7 +38,7 @@ export function VoiceCloneModal({
     setSuccessMsg(null);
     setCloningVideo(true);
     try {
-      const resp = await fetch('/api/voices/clone-video', { method: 'POST' });
+      const resp = await fetch(apiUrl('/api/voices/clone-video'), { method: 'POST' });
       const data = await resp.json();
       if (!resp.ok) {
         setError(data.message || 'Failed to clone video voice.');
@@ -71,7 +72,7 @@ export function VoiceCloneModal({
       formData.append('gender', gender);
       formData.append('file', file);
 
-      const resp = await fetch('/api/voices/clone', {
+      const resp = await fetch(apiUrl('/api/voices/clone'), {
         method: 'POST',
         body: formData,
       });

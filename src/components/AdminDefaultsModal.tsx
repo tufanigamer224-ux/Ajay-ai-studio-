@@ -1,6 +1,7 @@
 import { CheckCircle2, Loader2, Sliders, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { TtsModelOption, VoiceOption } from '../types/tts';
+import { apiUrl } from '../utils/api';
 
 interface AdminDefaultsModalProps {
   isOpen: boolean;
@@ -43,7 +44,7 @@ export function AdminDefaultsModal({
     setSaving(true);
     setError(null);
     try {
-      const resp = await fetch('/api/config', {
+      const resp = await fetch(apiUrl('/api/config'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

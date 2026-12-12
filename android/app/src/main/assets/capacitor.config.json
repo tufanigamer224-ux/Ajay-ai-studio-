@@ -1,0 +1,12 @@
+{
+	"appId": "com.ajayai.tts",
+	"appName": "AJAY AI",
+	"webDir": "dist",
+	"server": {
+		"androidScheme": "https"
+	},
+	"android": {
+		"backgroundColor": "#060813",
+		"allowMixedContent": false
+	}
+}

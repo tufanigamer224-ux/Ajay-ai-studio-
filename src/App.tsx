@@ -38,6 +38,7 @@ import {
   loadHistoryItems,
   saveHistoryItem,
 } from './utils/historyDb';
+import { apiUrl } from './utils/api';
 
 const SAMPLE_SCRIPTS = [
   {
@@ -112,7 +113,9 @@ export default function App() {
   const loadUsage = useCallback(async (modelIdOverride?: string) => {
     try {
       const m = modelIdOverride || selectedModelId;
-      const resp = await fetch(`/api/usage?modelId=${encodeURIComponent(m)}`);
+      const resp = await fetch(
+        apiUrl(`/api/usage?modelId=${encodeURIComponent(m)}`)
+      );
       const data = (await resp.json()) as UsageInfo;
       setUsage(data);
     } catch {
@@ -129,8 +132,8 @@ export default function App() {
     setIsLoadingVoices(true);
     try {
       const [cfgResp, voicesResp] = await Promise.all([
-        fetch('/api/config'),
-        fetch('/api/voices'),
+        fetch(apiUrl('/api/config')),
+        fetch(apiUrl('/api/voices')),
       ]);
 
       const cfgData = await cfgResp.json();
@@ -272,7 +275,9 @@ export default function App() {
     }
 
     const src = voice.previewUrl.startsWith('/api/voices/preview/')
-      ? `${voice.previewUrl}?lang=${encodeURIComponent(selectedLanguageCode)}`
+      ? apiUrl(
+          `${voice.previewUrl}?lang=${encodeURIComponent(selectedLanguageCode)}`
+        )
       : voice.previewUrl;
 
     setLoadingPreviewId(voice.id);
@@ -327,7 +332,7 @@ export default function App() {
     setIsGenerating(true);
 
     try {
-      const resp = await fetch('/api/tts', {
+      const resp = await fetch(apiUrl('/api/tts'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

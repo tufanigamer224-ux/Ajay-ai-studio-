@@ -1,3 +1,6 @@
+import { Capacitor } from '@capacitor/core';
+import { Directory, Filesystem } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
 import type { HistoryItem } from '../types/tts';
 
 const DB_NAME = 'ajay_ai_tts_db';
@@ -75,12 +78,51 @@ export async function clearAllHistory(): Promise<void> {
   }
 }
 
-export function triggerMp3Download(blob: Blob, voiceName: string, id: string): void {
-  const safeVoice = voiceName
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '') || 'voice';
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const result = typeof reader.result === 'string' ? reader.result : '';
+      const commaIdx = result.indexOf(',');
+      resolve(commaIdx >= 0 ? result.slice(commaIdx + 1) : result);
+    };
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
+export async function triggerMp3Download(
+  blob: Blob,
+  voiceName: string,
+  id: string
+): Promise<void> {
+  const safeVoice =
+    voiceName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'voice';
   const filename = `ajay-ai-${safeVoice}-${id.slice(0, 6)}.mp3`;
+
+  if (Capacitor.isNativePlatform()) {
+    try {
+      const base64Data = await blobToBase64(blob);
+      const saved = await Filesystem.writeFile({
+        path: filename,
+        data: base64Data,
+        directory: Directory.Cache,
+      });
+      await Share.share({
+        title: filename,
+        text: `AJAY AI Generated Audio (${voiceName})`,
+        url: saved.uri,
+        dialogTitle: 'Save or Share MP3 Audio',
+      });
+      return;
+    } catch {
+      // Fallback to standard web download if native share fails
+    }
+  }
+
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
