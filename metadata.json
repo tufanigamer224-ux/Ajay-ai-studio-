@@ -1,0 +1,8 @@
+{
+  "name": "AJAY AI",
+  "description": "Professional AI Text-to-Speech and Custom Voice Cloning studio powered by ElevenLabs.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
